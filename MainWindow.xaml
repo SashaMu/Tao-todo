@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="TaoTodo.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid x:Name="Shell">
+        <Grid.Background>
+            <LinearGradientBrush x:Name="ShellBg" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop x:Name="BgStop0" Color="#F3F8FF" Offset="0" />
+                <GradientStop x:Name="BgStop1" Color="#FAFCFF" Offset="0.26" />
+                <GradientStop x:Name="BgStop2" Color="#FFFFFF" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Grid x:Name="LayoutRoot">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition x:Name="TodoRow" Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition x:Name="MonitorRow" Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 顶栏 -->
+            <Grid x:Name="Header" Grid.Row="0" Padding="14,12,10,6" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="LogoBorder" Width="40" Height="40" CornerRadius="12" VerticalAlignment="Center" Background="Transparent">
+                    <Image x:Name="LogoImage" Stretch="UniformToFill" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="8,1,2,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleText" Text="待办清单" FontSize="18.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="SubtitleText" Text="今天" FontSize="10.5" Margin="1,1,0,0" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Spacing="0">
+                    <Button x:Name="CompactBtn" Style="{StaticResource IconBtnStyle}" Width="24" Height="24" Click="CompactBtn_Click" ToolTipService.ToolTip="收起为横栏">
+                        <FontIcon Glyph="&#xE70D;" FontSize="10" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                    </Button>
+                    <Button x:Name="HistoryBtn" Style="{StaticResource IconBtnStyle}" Width="24" Height="24" Click="HistoryBtn_Click" ToolTipService.ToolTip="按时间回顾">
+                        <FontIcon Glyph="&#xE787;" FontSize="10.5" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                    </Button>
+                    <Button x:Name="PinBtn" Style="{StaticResource IconBtnStyle}" Width="24" Height="24" Click="PinBtn_Click" ToolTipService.ToolTip="窗口置顶">
+                        <FontIcon Glyph="&#xE718;" FontSize="10.5" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                    </Button>
+                    <Button x:Name="LockBtn" Style="{StaticResource PrimaryBtnStyle}" Height="26" Padding="7,0" Margin="2,0,1,0" Click="LockBtn_Click" CornerRadius="8" ToolTipService.ToolTip="解锁后可编辑、改标签、删除">
+                        <StackPanel Orientation="Horizontal" Spacing="3">
+                            <FontIcon x:Name="LockIcon" Glyph="&#xE72E;" FontSize="9" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                            <TextBlock x:Name="LockText" Text="解锁" FontSize="10.5" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MinBtn" Style="{StaticResource IconBtnStyle}" Width="24" Height="24" Click="MinBtn_Click" ToolTipService.ToolTip="最小化">
+                        <FontIcon Glyph="&#xE921;" FontSize="9" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                    </Button>
+                    <Button x:Name="CloseBtn" Style="{StaticResource IconBtnStyle}" Width="24" Height="24" Click="CloseBtn_Click" ToolTipService.ToolTip="关闭">
+                        <FontIcon Glyph="&#xE8BB;" FontSize="9" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- 专注模式顶栏 -->
+            <Grid x:Name="FocusBar" Grid.Row="1" Visibility="Collapsed" Padding="14,2,12,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE734;" FontSize="11" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" x:Name="FocusIcon" />
+                    <TextBlock x:Name="FocusTagText" Text="专注" FontSize="12.5" FontWeight="SemiBold" />
+                    <TextBlock x:Name="FocusHintText" Text="仅看未完成" FontSize="11" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button x:Name="FocusOpacityBtn" Style="{StaticResource PillBtnStyle}" Click="FocusOpacityBtn_Click" ToolTipService.ToolTip="切换窗口透明化">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock x:Name="FocusOpacityText" Text="78%" FontSize="11.5" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="FocusExitBtn" Style="{StaticResource PillBtnStyle}" Click="FocusExitBtn_Click" ToolTipService.ToolTip="退出专注模式（Esc）">
+                        <TextBlock Text="退出专注" FontSize="11.5" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- 双页 Tab：同一张卡片内的分段按钮 -->
+            <Grid x:Name="MainTabs" Grid.Row="2" Visibility="Collapsed" Padding="12,0,12,6">
+                <Border Background="{StaticResource AccentSoftBrush}"
+                        BorderBrush="{StaticResource AccentLineBrush}"
+                        BorderThickness="1"
+                        CornerRadius="11"
+                        Padding="3">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="TabTodoBtn" Grid.Column="0" Style="{StaticResource SegTabBtnStyle}" Height="28" HorizontalAlignment="Stretch" Click="TabTodo_Click" />
+                        <Button x:Name="TabMonitorBtn" Grid.Column="1" Style="{StaticResource SegTabBtnStyle}" Height="28" Margin="3,0,0,0" HorizontalAlignment="Stretch" Click="TabMonitor_Click" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- 待办区 -->
+            <Grid x:Name="TodoPane" Grid.Row="3">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid x:Name="FilterHost" Grid.Row="0" Padding="12,2,10,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer x:Name="FilterScroll" Margin="0,0,6,0" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Auto" VerticalScrollMode="Disabled">
+                        <StackPanel x:Name="FilterChips" Orientation="Horizontal" Spacing="6" />
+                    </ScrollViewer>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <Button x:Name="FocusEntryBtn" Style="{StaticResource ChipBtnStyle}" Height="32" Click="FocusEntryBtn_Click" ToolTipService.ToolTip="专注模式：仅看当前标签未完成待办">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <FontIcon Glyph="&#xE81C;" FontSize="10" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                <TextBlock Text="专注" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="PinTodoSecBtn" Style="{StaticResource IconBtnStyle}" Width="30" Height="30" Click="PinTodoSec_Click" ToolTipService.ToolTip="钉到横栏：收纳时也可见">
+                            <FontIcon Glyph="&#xE718;" FontSize="11" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Grid x:Name="AddHost" Grid.Row="1" Padding="11,0,11,8">
+                    <Border x:Name="AddBar" Height="42" CornerRadius="11" BorderThickness="1" Background="{StaticResource SurfaceBrush}">
+                        <Grid Padding="12,0,8,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon x:Name="AddPlusIcon" Glyph="&#xE710;" FontSize="12" VerticalAlignment="Center" />
+                            <TextBox x:Name="NewTaskBox" Grid.Column="1" BorderThickness="0" Background="Transparent" Padding="9,6,4,14" MinHeight="0"
+                                     FontSize="12.5" VerticalAlignment="Center" VerticalContentAlignment="Center" PlaceholderText="添加待办，回车保存…"
+                                     KeyDown="NewTaskBox_KeyDown" GotFocus="NewTaskBox_GotFocus" LostFocus="NewTaskBox_LostFocus">
+                                <TextBox.Resources>
+                                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="Transparent" />
+                                    <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+                                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                                    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                                    <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="{ThemeResource TextFillColorPrimaryBrush}" />
+                                </TextBox.Resources>
+                            </TextBox>
+                            <Button x:Name="AddTagBtn" Grid.Column="2" Style="{StaticResource PlainTextBtnStyle}" Padding="8,3" Click="AddTagBtn_Click" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <ScrollViewer x:Name="TodoScroll" Grid.Row="2" Padding="10,0,8,6" VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
+                    <StackPanel x:Name="TodoList" Spacing="0" />
+                </ScrollViewer>
+            </Grid>
+
+            <Border x:Name="SplitResizer" Grid.Row="4" Height="12" Background="Transparent" PointerPressed="SplitResizer_PointerPressed" PointerMoved="SplitResizer_PointerMoved" PointerReleased="SplitResizer_PointerReleased" DoubleTapped="SplitResizer_DoubleTapped" ToolTipService.ToolTip="拖拽调节上下区域高度，双击恢复默认">
+                <Border Width="34" Height="3" CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="SplitGrip" />
+            </Border>
+
+            <!-- 日常监控 -->
+            <Grid x:Name="MonitorHost" Grid.Row="5">
+                <ScrollViewer x:Name="MonitorScroll" VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto" Padding="0,0,0,4">
+                    <StackPanel x:Name="MonitorList" Spacing="0" />
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 底栏 -->
+            <Grid x:Name="Footer" Grid.Row="6" Padding="12,7,8,9">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border Grid.RowSpan="2" Height="1" VerticalAlignment="Top" Margin="-12,-7,-8,0" Background="{StaticResource LineBrush}" Opacity="0.8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ProgressLabel" Text="完成进度" FontSize="10.5" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ProgressNum" Grid.Column="1" Text="0 / 0" FontSize="11.5" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+                    <Button x:Name="ClearDoneBtn" Grid.Column="1" Style="{StaticResource PlainTextBtnStyle}" Padding="6,2" Margin="44,0,0,0" HorizontalAlignment="Left" FontSize="10" Click="ClearDoneBtn_Click" ToolTipService.ToolTip="把已完成待办移入回顾，可在回顾中查看" />
+                    <StackPanel x:Name="LockNote" Grid.Column="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="6,0,8,0" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE72E;" FontSize="9.5" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" x:Name="LockNoteIcon" />
+                        <TextBlock x:Name="LockNoteText" Text="已锁定 · 勾选 / 计数可用" FontSize="9" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button x:Name="SettingsBtn" Grid.Column="3" Style="{StaticResource IconBtnStyle}" Width="26" Height="26" Click="SettingsBtn_Click" ToolTipService.ToolTip="设置">
+                        <FontIcon Glyph="&#xE713;" FontSize="11" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                    </Button>
+                </Grid>
+                <Grid x:Name="ProgressTrack" Grid.Row="1" Height="4" Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="ProgressDoneCol" Width="0*" />
+                        <ColumnDefinition x:Name="ProgressRestCol" Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="ProgressBarFill" Grid.Column="0" CornerRadius="2" />
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- 横栏模式 -->
+        <Grid x:Name="CompactRoot" Visibility="Collapsed" Padding="10,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="CompactLogo" Width="34" Height="34" CornerRadius="10" VerticalAlignment="Center" Background="Transparent">
+                <Image x:Name="CompactLogoImage" Stretch="UniformToFill" />
+            </Border>
+            <ScrollViewer Grid.Column="1" Margin="8,0,6,0" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" HorizontalScrollMode="Auto" VerticalScrollMode="Disabled">
+                <StackPanel x:Name="CompactContent" Orientation="Horizontal" Spacing="6" />
+            </ScrollViewer>
+            <Button x:Name="CompactExpandBtn" Grid.Column="2" Style="{StaticResource ChipBtnStyle}" Click="CompactExpand_Click" ToolTipService.ToolTip="展开待办">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                    <FontIcon Glyph="&#xE70E;" FontSize="9" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                    <TextBlock Text="展开" FontSize="11.5" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- 设置 / 回顾 页 -->
+        <Grid x:Name="PageHost" Visibility="Collapsed" Background="Transparent">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Padding="12,12,10,6" x:Name="PageHeader">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="PageBackBtn" Style="{StaticResource IconBtnStyle}" Click="PageBack_Click" ToolTipService.ToolTip="返回待办">
+                    <FontIcon Glyph="&#xE72B;" FontSize="10" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                </Button>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock x:Name="PageTitle" Text="设置" FontSize="15.5" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="PageSubtitle" Text="外观与回顾选项" FontSize="10.5" Margin="0,2,0,0" TextAlignment="Center" HorizontalAlignment="Center" />
+                </StackPanel>
+                <Button x:Name="PageCloseBtn" Grid.Column="2" Style="{StaticResource IconBtnStyle}" Click="PageClose_Click" ToolTipService.ToolTip="关闭">
+                    <FontIcon Glyph="&#xE8BB;" FontSize="10" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                </Button>
+            </Grid>
+            <!-- 固定区：月份/周次导航 + 月历 | 周总结 | 月度总结 页签 + 月历网格，不随列表滚动 -->
+            <StackPanel x:Name="PageFixed" Grid.Row="1" Padding="12,0,12,4" Spacing="8" />
+            <ScrollViewer x:Name="PageScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="12,0,12,14">
+                <StackPanel x:Name="PageBody" Spacing="10" />
+            </ScrollViewer>
+        </Grid>
+
+        <!-- 引导层 -->
+        <Grid x:Name="OnboardingHost" Visibility="Collapsed" Background="#D9101A2C" />
+    </Grid>
+</Window>
+
+
